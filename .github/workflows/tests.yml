@@ -74,7 +74,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-15, macos-15-intel]
+        os: [macos-26, macos-15-intel]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v6
@@ -96,7 +96,7 @@ jobs:
           CAMPUS_MACOS_APP_ZIP: ${{ github.workspace }}/dist/szu-campus-keepalive-v1-macos.zip
         run: python -B -m unittest discover -s macos/tests -p test_macos_app.py -v
       - uses: actions/upload-artifact@v4
-        if: matrix.os == 'macos-15'
+        if: matrix.os == 'macos-26'
         with:
           name: macos-app
           path: dist/szu-campus-keepalive-v1-macos.zip

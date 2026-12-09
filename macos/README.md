@@ -5,7 +5,7 @@
 ## 运行要求
 
 - macOS 13 或更新版本，Apple 芯片和 Intel 均可
-- Python 3.10 或更新版本（python.org、Homebrew 或 `xcode-select --install` 自带的均可）
+- Python 3.10 或更新版本，可从 [python.org](https://www.python.org/downloads/macos/) 安装，或通过 Homebrew 运行 `brew install python`
 - 从源码构建还需要 Command Line Tools：`xcode-select --install`
 
 ## 构建和启动

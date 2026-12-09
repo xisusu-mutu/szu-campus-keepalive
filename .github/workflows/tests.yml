@@ -71,7 +71,11 @@ jobs:
           if-no-files-found: error
 
   macos_app:
-    runs-on: macos-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, macos-15-intel]
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v6
         with:
@@ -87,7 +91,12 @@ jobs:
         run: |
           sh macos/build_app.sh
           ditto -c -k --keepParent "dist/SZU 校园网保活.app" dist/szu-campus-keepalive-v1-macos.zip
+      - name: Test extracted macOS app and background lifecycle
+        env:
+          CAMPUS_MACOS_APP_ZIP: ${{ github.workspace }}/dist/szu-campus-keepalive-v1-macos.zip
+        run: python -B -m unittest discover -s macos/tests -p test_macos_app.py -v
       - uses: actions/upload-artifact@v4
+        if: matrix.os == 'macos-15'
         with:
           name: macos-app
           path: dist/szu-campus-keepalive-v1-macos.zip

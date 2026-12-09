@@ -77,6 +77,7 @@ class Controller:
         self.logger = logger or logging.getLogger('campus_macos.null')
         self.lock = threading.RLock()
         self.worker = None
+        self.pending_start = False
         self.generation = 0
         self.state = 'stopped'
         self.next_check = None
@@ -144,6 +145,7 @@ class Controller:
 
     def stop(self, remember=True):
         with self.lock:
+            self.pending_start = False
             if remember:
                 self._remember_running(False)
             worker = self.worker
@@ -158,6 +160,22 @@ class Controller:
 
     def check_now(self):
         self.start(once=True)
+
+    def set_autostart(self, enabled):
+        with self.lock:
+            self.startup.set_enabled(enabled)
+            self.log('已开启登录时自动保活。' if enabled else '已关闭登录时自动保活。')
+            if not enabled:
+                return
+            self._remember_running(True)
+            if not self.settings.username or not self.settings.password:
+                self.log('请先保存校园网账号和密码，再开始保活。')
+                return
+            if self.worker is not None and (self.state == 'stopping' or self.worker.once):
+                self.pending_start = True
+                self.log('当前检查结束后开始保活。')
+            else:
+                self.start()
 
     def save_settings(self, values):
         with self.lock:
@@ -229,6 +247,13 @@ class Controller:
                 self.worker = None
                 self.state = 'stopped'
                 self.next_check = None
+                resume = self.pending_start and self.desired_running
+                self.pending_start = False
+                if resume:
+                    try:
+                        self.start()
+                    except Exception as exc:
+                        self.log('无法开始保活（' + type(exc).__name__ + '），请重新点击开始保活。')
 
     def snapshot(self):
         # Query launchd outside the worker lock; a slow launchctl must not block authentication.
@@ -391,8 +416,7 @@ class Handler(BaseHTTPRequestHandler):
             elif self.path == '/api/autostart':
                 if set(data) != {'enabled'}:
                     raise ValueError('启动项请求无效。')
-                controller.startup.set_enabled(data['enabled'])
-                controller.log('已更新开机启动设置。')
+                controller.set_autostart(data['enabled'])
             elif self.path in ('/api/start', '/api/stop', '/api/check', '/api/exit'):
                 if data:
                     raise ValueError('该操作不接受额外参数。')
@@ -612,7 +636,27 @@ def main(argv=None):
     elif args.command == 'token':
         print(management_token(paths))
     elif args.command == 'autostart':
-        result = startup.status() if args.value == 'status' else startup.set_enabled(args.value == 'on')
+        if args.value == 'status':
+            result = startup.status()
+        else:
+            enabled = args.value == 'on'
+            try:
+                control_request(paths, '/api/autostart', {'enabled': enabled})
+            except desktop_macos.BackendUnavailable:
+                if enabled:
+                    startup.start_service(no_block=True)
+                    deadline = time.monotonic() + desktop_macos.START_TIMEOUT
+                    while True:
+                        try:
+                            control_request(paths, '/api/autostart', {'enabled': True})
+                            break
+                        except desktop_macos.BackendUnavailable:
+                            if time.monotonic() >= deadline:
+                                raise
+                            time.sleep(0.25)
+                else:
+                    startup.set_enabled(False)
+            result = startup.status(refresh=True)
         print(json.dumps(result, ensure_ascii=False, indent=2))
     elif args.command == 'probe':
         result = core.Engine().check(store.load(), allow_login=False)

@@ -1,5 +1,7 @@
 """Exercise macOS autostart through its HTTP API, without campus network calls."""
 import json
+import contextlib
+import io
 from pathlib import Path
 import sys
 import threading
@@ -122,3 +124,15 @@ class AutostartControllerTests(MacTestCase):
         worker.finish()
         self.assertIsNone(self.controller.worker)
         self.assertFalse(self.new_controller().desired_running)
+
+    def test_cli_enabling_uses_running_controller_to_resume_keepalive(self):
+        pm.atomic_private_write(self.paths.state / 'server.json',
+                                json.dumps({'port': self.server.server_port}).encode())
+        pm.atomic_private_write(self.paths.config / 'ui.token', b'test-token')
+        with mock.patch.object(app.sys, 'platform', 'darwin'), \
+             mock.patch.object(app.Paths, 'default', return_value=self.paths), \
+             mock.patch.object(app, 'AutoStart', return_value=self.startup), \
+             contextlib.redirect_stdout(io.StringIO()):
+            app.main(['autostart', 'on'])
+        self.assertEqual(self.controller.state, 'checking')
+        self.assertTrue(self.new_controller().desired_running)

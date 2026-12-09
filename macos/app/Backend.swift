@@ -119,7 +119,7 @@ final class Backend: ObservableObject {
     // Find Python, (re)install the LaunchAgent if it points elsewhere, make sure it runs.
     nonisolated static func bootstrap() -> String? {
         guard let python = findPython() else {
-            return "没有找到 Python 3.10 或更新版本。\n\n请从 python.org 安装 Python 3（或执行 xcode-select --install），然后重新打开本软件。"
+            return "没有找到 Python 3.10 或更新版本。\n\n请从 python.org 安装 Python 3，或通过 Homebrew 执行 brew install python，然后重新打开本软件。"
         }
         let script = Places.backendScript.path
         if needsInstall(python: python, script: script) {

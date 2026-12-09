@@ -2,7 +2,7 @@ name: Tests and platform downloads
 
 on:
   push:
-    branches: [main, sub]
+    branches: [main, sub, 'codex/**']
   pull_request:
   workflow_dispatch:
 

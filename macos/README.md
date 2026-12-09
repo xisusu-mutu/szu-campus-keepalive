@@ -68,8 +68,4 @@ sh start.sh uninstall
 
 ## 下载包首次打开
 
-从网上下载的 .app 没有 Apple 开发者签名，首次打开时右键点软件选“打开”，或运行：
-
-```bash
-xattr -dr com.apple.quarantine "/Applications/SZU 校园网保活.app"
-```
+软件尚无 Apple 开发者签名。第一次打开若被系统拦住，到“系统设置 → 隐私与安全性”找到这款软件，点“仍要打开”。具体步骤见 [Apple 的打开应用说明](https://support.apple.com/guide/mac-help/open-a-mac-app-from-an-unknown-developer-mh40616/mac)。

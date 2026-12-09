@@ -62,7 +62,7 @@ publish() {
 if [ "$GITHUB_REF_NAME" = main ]; then
     publish version1-windows '版本1 Windows' dist/szu-campus-keepalive-v1-windows.zip '解压到一个文件夹，双击第一层的“校园网保活-版本1.exe”。无需安装 Python，保留旁边的 _internal 文件夹。'
     publish version1-linux '版本1 Linux' dist/szu-campus-keepalive-v1-linux.tar.gz '解压到一个文件夹，按 README 安装依赖后，在第一层运行 sh start.sh。'
-    publish version1-macos '版本1 macOS' dist/szu-campus-keepalive-v1-macos.zip '解压后把“SZU 校园网保活.app”拖进“应用程序”，首次打开时右键选“打开”。需要 macOS 13+ 和 Python 3.10+。'
+    publish version1-macos '版本1 macOS' dist/szu-campus-keepalive-v1-macos.zip '解压后把“SZU 校园网保活.app”拖进“应用程序”。首次打开若被系统拦住，到“系统设置 → 隐私与安全性”点“仍要打开”。需要 macOS 13+ 和 Python 3.10+，支持 Apple 芯片和 Intel。'
     gh release edit version1-windows --latest
 elif [ "$GITHUB_REF_NAME" = sub ]; then
     publish version2-windows '版本2 Windows' dist/szu-campus-keepalive-v2-windows.zip '解压到一个文件夹，双击第一层的“校园网保活-版本2.exe”。含图片轮换，可调整间隔、暂停或手动换图。无需安装 Python，保留旁边的 _internal 文件夹。'

@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>校园网保活</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+<main>
+  <header class="page-header">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path d="M6 24V11l10-5 10 5v13M11 24v-9h10v9M4 26h24M16 6v9" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span>
+      <div><h1>校园网保活 <span class="platform">macOS</span></h1><p class="subtle">深圳大学校园网</p></div>
+    </div>
+    <span class="badge" id="connection">面板未连接</span>
+  </header>
+  <section class="surface connect-panel" id="login-panel" aria-labelledby="connect-title">
+    <h2 id="connect-title">连接管理面板</h2>
+    <p class="subtle">从“应用程序”或启动台中的“SZU 校园网保活”打开，可自动连接。</p>
+    <form id="connect-form">
+      <label for="token">管理令牌</label>
+      <div class="row"><input id="token" type="password" required autocomplete="off" spellcheck="false"><button type="submit">连接</button></div>
+    </form>
+    <details class="manual-help"><summary>手动连接与远程访问</summary>
+      <p>在程序目录执行 <code>sh start.sh token</code> 获取管理令牌。远程访问请使用 SSH 隧道。</p>
+    </details>
+  </section>
+  <p id="notice" role="status" aria-live="polite"></p>
+  <div id="dashboard" hidden>
+    <nav class="tabs" role="tablist" aria-label="管理页面">
+      <button id="tab-overview" type="button" role="tab" aria-selected="true" aria-controls="panel-overview" tabindex="0">概览</button>
+      <button id="tab-settings" type="button" role="tab" aria-selected="false" aria-controls="panel-settings" tabindex="-1">账号与设置</button>
+      <button id="tab-logs" type="button" role="tab" aria-selected="false" aria-controls="panel-logs" tabindex="-1">日志</button>
+    </nav>
+    <section id="panel-overview" class="tab-panel" role="tabpanel" aria-labelledby="tab-overview" tabindex="0">
+      <div class="section-heading overview-heading"><h2>连接概况</h2><span id="system-time" class="small"></span></div>
+      <div class="setup-prompt" id="setup-prompt" hidden><p>先保存校园网账号和密码，再开始保活。</p><button id="open-settings" type="button" class="secondary">填写账号与设置</button></div>
+      <section class="connection-board" aria-label="连接状态">
+        <article class="connection-state" aria-labelledby="auth-title">
+          <h3 id="auth-title">校园网认证</h3><p class="state-value" id="login-status">尚未检查</p>
+          <p id="login-message" class="subtle">保存设置后可开始保活。</p><p id="identity" class="small"></p>
+        </article>
+        <article class="connection-state" aria-labelledby="internet-title">
+          <h3 id="internet-title">外网连接</h3><p class="state-value" id="internet-status">尚未检查</p>
+          <p id="internet-message" class="subtle">检查后显示外网连接结果。</p><p id="internet-checked" class="small"></p>
+        </article>
+      </section>
+      <section class="surface keepalive" aria-labelledby="keepalive-title">
+        <div class="keepalive-heading"><div><h2 id="keepalive-title">后台保活</h2><p class="state-value" id="run-status">已停止</p></div><div class="schedule"><span class="small">下次检查</span><p id="next-check">尚未安排</p><span id="check-countdown" class="small"></span></div></div>
+        <div class="actions"><button id="start" type="button">开始保活</button><button id="check" type="button" class="secondary">立即检查 / 登录</button><button id="stop" type="button" class="secondary">停止保活</button></div>
+        <div class="startup-row"><div class="startup-summary"><h3>登录时自动启动 <span id="boot-status" class="inline-status">读取中</span></h3><p id="boot-detail" class="small"></p></div><label class="switch"><input id="autostart" type="checkbox" aria-describedby="boot-detail"><span class="switch-track" aria-hidden="true"></span><span>启用自启动</span></label></div>
+      </section>
+      <details class="surface connection-details" id="connection-details"><summary>连接详情</summary>
+        <dl class="detail-grid">
+          <div><dt>在线账号</dt><dd id="detail-account">未提供</dd></div>
+          <div><dt>IP 地址</dt><dd id="detail-ip">未提供</dd></div>
+          <div><dt>认证区域</dt><dd id="detail-portal">尚未检查</dd></div>
+          <div><dt>最近认证检查</dt><dd id="detail-auth-checked">尚未检查</dd></div>
+          <div><dt id="detail-flow-label">流量</dt><dd id="detail-flow">未提供</dd></div>
+          <div><dt id="detail-duration-label">在线时长</dt><dd id="detail-duration">未提供</dd></div>
+        </dl>
+        <p id="launch" class="small"></p>
+      </details>
+      <div class="background-note"><p class="small">关闭此网页后，后台会继续运行。</p><button id="exit" type="button" class="text-button danger-text">退出后台程序</button></div>
+    </section>
+    <section id="panel-settings" class="tab-panel" role="tabpanel" aria-labelledby="tab-settings" tabindex="0" hidden>
+      <div class="section-heading"><h2>账号与设置</h2><span id="saved-config" class="small"></span></div>
+      <section class="surface settings-panel">
+        <p id="setup-intro" class="subtle" hidden>保存账号和密码后，前往概览开始保活。</p>
+        <form id="settings-form">
+          <div class="form-grid">
+            <label for="username">校园网账号<input id="username" required maxlength="256" autocomplete="username" spellcheck="false"></label>
+            <label for="password">校园网密码<input id="password" type="password" maxlength="4096" autocomplete="new-password" placeholder="请输入校园网密码"></label>
+            <label for="mode">认证区域<select id="mode"><option value="auto">自动识别教学区与宿舍区</option><option value="teaching">教学区</option><option value="dorm">宿舍区</option></select></label>
+            <label for="interval">保活间隔（分钟）<input id="interval" type="number" min="0.5" max="1440" step="any" value="15" required><span class="field-help">正常连接时，按此间隔检查。</span></label>
+          </div>
+          <div class="actions"><button id="save-settings" type="submit">保存并应用</button></div>
+        </form>
+      </section>
+    </section>
+    <section id="panel-logs" class="tab-panel" role="tabpanel" aria-labelledby="tab-logs" tabindex="0" hidden>
+      <div class="section-heading"><h2>运行日志</h2><span id="log-count" class="small"></span></div>
+      <section class="surface logs-panel"><pre id="logs" class="log" tabindex="0" aria-label="运行日志内容">暂无日志。</pre></section>
+    </section>
+    <footer><span>SZU 校园网保活</span><button id="disconnect" type="button" class="text-button">断开面板连接</button></footer>
+  </div>
+</main>
+</body>
+</html>

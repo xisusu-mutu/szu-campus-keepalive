@@ -29,7 +29,7 @@ class StartEntryTests(unittest.TestCase):
             result = subprocess.run(['sh', str(ROOT / 'start.sh'), '--help'], cwd=temporary,
                                     capture_output=True, text=True, timeout=20)
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-            self.assertIn('portal-info', result.stdout)
+            self.assertIn('launchd' if sys.platform == 'darwin' else 'portal-info', result.stdout)
 
 
 if __name__ == '__main__':
